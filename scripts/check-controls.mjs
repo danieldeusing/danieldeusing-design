@@ -1015,13 +1015,19 @@ const paint = async () => {
     // launch, above): with a scrollbar, the capture is offset from the page by its width. Do not drop the
     // flag — and if the capture does land elsewhere, the ownership test below reads the ink off its box.
     const clip = { x: r.x - PAD, y: r.y - PAD, width: Math.max(1, r.w) + 2 * PAD, height: Math.max(1, r.h) + 2 * PAD, scale: 1 };
+    // The region is scrolled INTO the viewport and captured from there, as every other suite does,
+    // never with captureBeyondViewport: true. In Google Chrome 158 that option drops the EMULATED
+    // forced colours: that shot, every paint after it and getComputedStyle show the author's colours,
+    // while (forced-colors: active) still matches, so the opted-out states paint the OS's own
+    // Highlight. A reader's forced colours come from the OS and never pass through that path.
+    await evaluate(`scrollTo(0, ${r.y + r.h / 2} - innerHeight / 2); null`);
     // Two animation frames before every capture (RULES-CROSSCUT X1): a capture taken as soon as a
     // theme, a palette, a hidden mark or a focus changed can read the frame before that paint landed.
     await evaluate("new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))))");
-    const drawn = (await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true })).data;
+    const drawn = (await send("Page.captureScreenshot", { format: "png", clip })).data;
     await evaluate(HIDE(r));
     await evaluate("new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))))");
-    const bare = (await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true })).data;
+    const bare = (await send("Page.captureScreenshot", { format: "png", clip })).data;
     await evaluate(UNHIDE);
     shots.push([drawn, bare]);
   }

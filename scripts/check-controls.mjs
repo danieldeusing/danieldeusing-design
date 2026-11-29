@@ -424,12 +424,19 @@ check("...and a focused one above that (z-index 2), so its ring is never cut", s
 s = await evaluate(`(() => { const { cs, resolve, same } = __c; const a = cs('${T("actions")}'), st = cs('${T("actions")} .form-status');
   const r = cs('${T("actions-ruled")}'), row = cs('${T("btn-row")}');
   const long = __c.el('${T("status-long")}'), last = long.parentElement.lastElementChild;
-  return { a: [a.display, a.flexWrap, a.justifyContent, a.alignItems, a.columnGap, a.marginTop],
+  // Right-aligned, measured: with the status (which takes the free space) hidden, the last button ends at the
+  // row's content edge and the first starts past its middle. Chrome 158 reports flex-end as "flow-end".
+  const row0 = __c.el('${T("actions")}'), status0 = row0.querySelector('.form-status'), box = row0.getBoundingClientRect();
+  status0.style.display = 'none';
+  const end = Math.abs(row0.lastElementChild.getBoundingClientRect().right - (box.right - parseFloat(a.paddingRight) - parseFloat(a.borderRightWidth))) < 1
+    && status0.nextElementSibling.getBoundingClientRect().left > box.left + box.width / 2;
+  status0.style.display = '';
+  return { a: [a.display, a.flexWrap, end ? 'end' : 'not-end', a.alignItems, a.columnGap, a.marginTop],
     status: same(st.color, resolve('var(--muted-foreground)')) && st.marginTop === '0px' && st.textOverflow === 'ellipsis' && st.whiteSpace === 'nowrap',
     ruled: [r.borderTopWidth, r.borderTopStyle, same(r.borderTopColor, resolve('var(--border)')), r.paddingTop],
     truncated: long.scrollWidth > long.clientWidth, oneLine: Math.abs(long.getBoundingClientRect().top - last.getBoundingClientRect().top) < 8,
     row: [row.display, row.flexWrap, row.alignItems, row.columnGap] }; })()`);
-check(".form-actions: a wrapping flex row, right-aligned, 8px apart, 16px under the form", s.a.join() === "flex,wrap,flex-end,center,8px,16px", s.a);
+check(".form-actions: a wrapping flex row, right-aligned, 8px apart, 16px under the form", s.a.join() === "flex,wrap,end,center,8px,16px", s.a);
 check("...the status is muted, unmargined and truncates on one line", s.status, s);
 check("...and a status too long for the row TRUNCATES beside the buttons instead of wrapping them",
   s.truncated && s.oneLine, s);

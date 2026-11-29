@@ -1,4 +1,4 @@
-/*! danieldeusing-design v0.66.0 runtime | MIT | built by scripts/build.mjs from runtime/; a baked page carries it instead of importing runtime/index.js */
+/*! danieldeusing-design v0.66.1 runtime | MIT | built by scripts/build.mjs from runtime/; a baked page carries it instead of importing runtime/index.js */
 (() => {
 "use strict";
 const records = {};
@@ -6302,6 +6302,9 @@ function initTerminal() {
 
   document.documentElement.classList.add("term-anim");
 
+  // A title's .cursor-block: emptying a prompt to type it, or to restore it for print, would drop it.
+  const cursors = new Map();
+
   const typePrompt = (prompt) =>
     new Promise((finished) => {
       const text = (prompt.textContent || "").trim();
@@ -6321,7 +6324,7 @@ function initTerminal() {
           typedText.data = text.slice(0, typedCount);
           setTimeout(typeNext, perCharMs * (0.75 + Math.random() * 0.5));
         } else {
-          caret.remove();
+          caret.replaceWith(cursors.get(prompt) ?? "");
           finished();
         }
       };
@@ -6367,7 +6370,10 @@ function initTerminal() {
   // browser announces a print.
   const finishForPrint = () => {
     document.querySelectorAll("[data-term] .prompt").forEach((prompt) => {
-      if (prompt.dataset.termText !== undefined) prompt.textContent = prompt.dataset.termText;
+      if (prompt.dataset.termText !== undefined) {
+        prompt.textContent = prompt.dataset.termText;
+        if (cursors.get(prompt)) prompt.append(cursors.get(prompt));
+      }
       prompt.classList.add("term-live");
     });
     document.querySelectorAll("[data-term] [data-term-out]").forEach((chunk) => chunk.classList.add("term-show"));
@@ -6376,6 +6382,7 @@ function initTerminal() {
   const start = () => {
     document.querySelectorAll("[data-term] .prompt").forEach((prompt) => {
       prompt.dataset.termText = (prompt.textContent || "").trim();
+      cursors.set(prompt, prompt.querySelector(":scope > .cursor-block"));
     });
     window.addEventListener("beforeprint", finishForPrint);
 

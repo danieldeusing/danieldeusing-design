@@ -313,7 +313,8 @@ const TWICE_BODY = `<header class="bar"><button type="button" data-ls-nav-toggle
   <button type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" id="burger">menu</button></header>
 <nav id="site-nav"><a href="#s1">one</a><details class="dropdown" id="nav-menu"><summary id="nav-menu-sum">more</summary><ul class="dropdown-panel">
   <li><button type="button" class="dropdown-item">a</button></li></ul></details></nav>
-<main><aside class="toc"><nav class="navlist toc-inner" aria-label="on this page"><ol>
+<main><section data-term id="tw-term"><h1 class="page-title prompt" id="tw-title">title<span class="cursor-block" aria-hidden="true"></span></h1><p data-term-out>x</p></section>
+<aside class="toc"><nav class="navlist toc-inner" aria-label="on this page"><ol>
   <li><a href="#s1" data-toc-link="s1">one</a></li><li><a href="#s2" data-toc-link="s2">two</a></li></ol></nav></aside>
 <section class="doc" id="s1"><h2>one</h2>
   <div class="tabs" role="tablist" aria-label="views"><button type="button" class="tab" role="tab" id="tw-a" aria-controls="tw-pa" aria-selected="true">a</button><button type="button" class="tab" role="tab" id="tw-b" aria-controls="tw-pb" aria-selected="false" tabindex="-1">b</button></div>
@@ -412,6 +413,21 @@ if (!CHROME) {
       if (second.added.length) out.push(`added: ${second.added.join(", ")}`);
       if (second.observed.length) out.push(`observers: ${second.observed.join(", ")}`);
       return out;
+    });
+    // A TITLE'S CURSOR SURVIVES THE TYPING (0.66.1). An h1.prompt carries its .cursor-block, and the
+    // runtime once emptied the prompt with textContent = "" to type it out, and again to restore it for
+    // print: the cursor was gone after the first frame. The title sits at the top, so it types on screen.
+    const cursor = typeof first === "string" ? first : await within(browser.evaluate(`(() => {
+      const title = document.getElementById("tw-title");
+      const state = () => ({ typed: title.classList.contains("term-live"), text: title.textContent.trim(),
+        cursor: title.lastElementChild?.className ?? "none", count: title.querySelectorAll(".cursor-block").length });
+      const typed = state();
+      dispatchEvent(new Event("beforeprint"));
+      return { typed, printed: state() }; })()`));
+    check("a typed title keeps its .cursor-block, after the typing and after beforeprint", () => {
+      if (typeof cursor === "string") return [cursor];
+      return Object.entries(cursor).flatMap(([when, s]) =>
+        s.typed && s.text === "title" && s.cursor === "cursor-block" && s.count === 1 ? [] : [`${when}: ${JSON.stringify(s)}`]);
     });
     // What each extra call used to break, driven: the burger still opens, one Escape in a menu inside the
     // open nav closes only that menu, and a figure wired by a later call opens in the one view.

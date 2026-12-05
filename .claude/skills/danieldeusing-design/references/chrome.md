@@ -91,9 +91,10 @@ bar, between the brand and the nav. Two sources, so it is an element, not a loca
   squeeze the brand or `ls -l` to nothing. The right end does not wrap, so `$ ls -l »` is pushed,
   never split. **Below 48rem the ends take their own size again**: squeezed to half a phone, the
   docs wordmark broke at its hyphen and the bar went from 45px to 68px.
-- **The band is centred over `<main>`, not over the window.** The header runs full width over the
-  rail, but the column it describes sits inside the rail's inset, so the band takes that inset
-  back as a margin. It is sized by its content and capped at `--content-w`.
+- **The band starts on `<main>`'s text edge** (0.66.2), left-aligned with the content, not centred.
+  It is the column's text width (`--content-w` less its padding on both sides); the header runs
+  full width over the rail, so the band takes the rail's inset back as a right margin. Where the
+  brand reaches past the text edge, the band starts one bar gap after the brand.
 - **On a phone the band gives way to the burger** where there is one (the path and the burger never
   share the bar); a bar with no burger keeps the band and lets the path truncate (seedr).
 - **History is the page's.** Back and forward are disabled at the ends of the visit stack; the

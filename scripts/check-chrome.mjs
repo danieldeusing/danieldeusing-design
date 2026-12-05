@@ -230,20 +230,28 @@ const HELPERS = `(() => {
 const page = async (expr) => { await evaluate(HELPERS); return evaluate(expr); };
 
 /* ═══ 1. the header's slots ═════════════════════════════════════════════════════════════════════ */
+/* The band's first control starts on <main>'s TEXT edge (0.66.2): the column's left edge plus its
+   padding. Where the brand reaches past that edge, the band starts one bar gap after the brand. */
+const BAND = `(() => { const b = T.rect(".bar-center > :first-child"), m = T.rect("main"), brand = T.rect(".brand");
+  return { band: b.left, text: m.left + parseFloat(T.cs("main", "paddingLeft")), brandEnd: brand.right, gap: parseFloat(T.cs("header.bar", "columnGap")) }; })()`;
+await load("nobanner", { width: 2560 });
+const wide = await page(BAND);
+await check("on a wide window the bar's path starts on <main>'s text edge, while the rail takes 17rem",
+  () => wide.text > wide.brandEnd + wide.gap && near(wide.band, wide.text, 1), wide);
+await press(".ls-nav-toggle");
+const wideHidden = await page(BAND);
+await check("…and still on the text edge once the rail is hidden and the column moves",
+  () => wideHidden.text > wide.text && near(wideHidden.band, wideHidden.text, 1), wideHidden);
 await load("nobanner");
-const slots = await page(`(() => { const c = T.rect(".bar-center"), m = T.rect("main");
-  return { centre: (c.left + c.right) / 2, main: (m.left + m.right) / 2, flex: T.cs(".bar-side", "flex"),
+const narrow = await page(BAND);
+await check("where the brand reaches past the text edge, the path starts one bar gap after the brand",
+  () => narrow.text < narrow.brandEnd && near(narrow.band, narrow.brandEnd + narrow.gap, 1), narrow);
+const slots = await page(`(() => ({ flex: T.cs(".bar-side", "flex"),
     right: T.cs(".bar-side ~ .bar-side", "justifyContent"), nowrap: T.cs(".bar-side ~ .bar-side", "whiteSpace"),
-    brandInSide: !!document.querySelector(".bar-side > a.brand"), railWrap: T.cs(".ls-nav", "whiteSpace") }; })()`);
-await check("the bar's centre band is centred over <main>, not over the window, while the rail takes 17rem",
-  () => near(slots.centre, slots.main, 1), slots);
+    brandInSide: !!document.querySelector(".bar-side > a.brand"), railWrap: T.cs(".ls-nav", "whiteSpace") }))()`);
 await check("the two ends share what the centre leaves (flex 1 1 0) and the right end does not wrap",
   () => /^1 1 0(%|px)$/.test(slots.flex) && slots.right === "flex-end" && slots.nowrap === "nowrap", slots);
 await check("…and the rail that hangs off the right end wraps normally again", () => slots.railWrap === "normal", slots);
-await press(".ls-nav-toggle");
-const slotsHidden = await page(`(() => { const c = T.rect(".bar-center"), m = T.rect("main"); return { centre: (c.left + c.right) / 2, main: (m.left + m.right) / 2 }; })()`);
-await check("…and still centred over <main> once the rail is hidden and the column takes the width back",
-  () => near(slotsHidden.centre, slotsHidden.main, 1), slotsHidden);
 await load("nobanner", { width: 375, height: 812 });
 await check("below 48rem the centre band gives way to the burger", () => page(`T.cs(".bar-center", "display") === "none"`));
 await check("…and the burger's menu takes normal wrapping back from the right slot",

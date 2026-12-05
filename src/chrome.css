@@ -10,7 +10,7 @@
  *   <a href="#top" class="skip-link">skip to content</a>
  *   <header class="bar">
  *     <div class="bar-side"><a href="/" class="brand"><span class="glow">name</span><span class="cursor-block"></span></a></div>
- *     <div class="bar-center">                       <!-- optional: history + the path, centred over <main> -->
+ *     <div class="bar-center">                       <!-- optional: history + the path, from <main>'s text edge -->
  *       <div class="bar-history">…back, forward, history menu…</div>
  *       <nav class="crumbs" aria-label="breadcrumb">…</nav>
  *     </div>
@@ -417,16 +417,17 @@ header.bar .dropdown > summary:not(.btn-icon) { padding: 0.6rem 0.4rem; }
    the burger's column) take normal wrapping back below. */
 .bar-side { flex: 1 1 0; display: flex; align-items: center; }
 .bar-side ~ .bar-side { justify-content: flex-end; white-space: nowrap; }
-/* CENTRED OVER <main>, NOT OVER THE WINDOW. The header is pulled back out to full width over the
-   rail (below), but the column it describes still sits inside the body's rail inset, so the band
-   takes that inset back as a right margin — without it the path drifts half a rail-width right of
-   the text it names. Sized by its content and only CAPPED at the column width: a `flex-basis` of
-   --content-w would leave the two ends no free space to share, and both would collapse to zero. */
+/* ON <main>'s TEXT EDGE (0.66.2, Daniel: "left aligned with the content"). The band is the column's
+   text width (--content-w less its padding on both sides) and starts where the text of <main>
+   starts; centred by content width, the path floated hundreds of pixels right of the page it names.
+   The header is pulled back out to full width over the rail (below), but the column still sits
+   inside the body's rail inset, so the band takes that inset back as a right margin. The bar's own
+   padding and gap are the same on both ends, so they cancel out. When the brand reaches past the
+   text edge (below about 2000px with the rail open), the band starts one bar gap after the brand.
+   The two ends keep their min-content floor (no `min-inline-size: 0`), so only the band gives way. */
 .bar-center {
   display: flex; align-items: center; gap: 0.25rem;
-  flex: 0 1 auto; min-inline-size: 0;
-  max-inline-size: var(--content-w);
-  padding-inline: var(--content-pad);
+  flex: 0 1 calc(var(--content-w) - 2 * var(--content-pad)); min-inline-size: 0;
   margin-inline-end: var(--ls-nav-inset, 0rem);
 }
 /* Back, forward and the history menu. The menu carries `hidden` until there are two entries — a
@@ -1000,7 +1001,7 @@ html { scroll-padding-block-start: calc(var(--sticky-top, 3rem) + 1rem); }
      bar (pagr): the path is dropped and the burger's menu is the way around. A bar with no burger
      keeps the band and lets the path truncate into whatever the two ends leave (seedr). */
   header.bar:has(.nav-burger) .bar-center { display: none; }
-  .bar-center { flex: 1 1 auto; padding-inline: 0; }
+  .bar-center { flex: 1 1 auto; }
   /* …and the two ends go back to their own size. Equal shares only exist to centre the band, and
      on a phone there is either no band or a band that should take the room: squeezed to half the
      bar, the docs wordmark broke at its hyphen ("danieldeusing-" / "docs", a 68px bar instead of

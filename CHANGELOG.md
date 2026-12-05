@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.66.2 (2026-12-04)
+
+### Changed
+
+- **The bar's path starts on the content's text edge.** The centre band (back, forward, history and
+  the path) was centred by its own width, so on a wide window it floated far right of the page it
+  names. It now starts where `<main>`'s text starts; where the brand reaches past that edge, it
+  starts one bar gap after the brand.
+
 ## 0.66.1 (2026-11-29)
 
 ### Fixed

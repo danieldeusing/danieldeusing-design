@@ -786,10 +786,17 @@ html { scroll-padding-block-start: calc(var(--sticky-top, 3rem) + 1rem); }
   background: color-mix(in srgb, var(--primary) 12%, transparent);
   box-shadow: inset 3px 0 0 0 var(--primary);
 }
-.ls-row[aria-current="page"] .ls-name {
-  color: var(--primary); font-weight: 700; text-shadow: 0 0 8px var(--glow);
-}
-.ls-row[aria-current="page"] .ls-perm { color: color-mix(in srgb, var(--primary) 65%, transparent); }
+/* The row's TEXT keeps the look of its kind (0.66.3, Daniel: "only the background should be
+   drawn, not the text in red and bold, because this clashes with the look of a folder").
+   Until 0.66.2 the current name took `--primary`, bold and a glow, which is `.ls-row--dir`'s
+   look, so a current file read as a folder: the trap the paragraph above names, rebuilt on the
+   text. So the tint, the edge and the `←` say "here", a current folder keeps its folder look,
+   and the rest of the row's text only steps from muted to `--foreground`, plain weight, no glow.
+   Not muted: `--muted-foreground` on the 12% tint measured 3.94:1 (warm, on `--muted`) and
+   3.93:1 (mono), under AA's 4.5:1; `--foreground` measured 7.80:1 at worst (warm, on `--muted`),
+   folder rows' `--primary` 4.72:1. */
+.ls-row[aria-current="page"] .ls-perm,
+.ls-row[aria-current="page"]:not(.ls-row--dir) .ls-name { color: var(--foreground); }
 /* A glyph as well, because the two signals above are both ambient — a tint and an edge
    read as "this region", and this needs to read as "this ROW". `←` and not the `*` that
    marks a current git branch: `*` already means something else in this estate (an outage
@@ -1222,6 +1229,11 @@ html { scroll-padding-block-start: calc(var(--sticky-top, 3rem) + 1rem); }
      current-row selectors, so this is the rule that carries the rail's parts. */
   .ls-panel .ls-row :is(.ls-name, .ls-perm),
   .ls-panel .ls-row[aria-current="page"]::after { color: inherit; text-shadow: none; }
+  /* The current row's own text rule (0.66.3) out-ranks the line above, so it is repeated here with
+     the same selectors: later and equal, it hands the row's HighlightText back to its words, in
+     the rail and in the burger menu alike. */
+  .ls-row[aria-current="page"] .ls-perm,
+  .ls-row[aria-current="page"]:not(.ls-row--dir) .ls-name { color: inherit; }
   .navlist a:is([aria-current="true"], [aria-current="page"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .ls-row[aria-current="page"]:focus-visible,
   .navlist a:is([aria-current="true"], [aria-current="page"]):focus-visible { outline: 2px solid HighlightText; outline-offset: -2px; }

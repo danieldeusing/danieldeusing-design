@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.66.3 (2026-12-04)
+
+### Changed
+
+- **The rail marks the current page with its background only.** The current row's name no longer
+  turns `--primary`, bold and glowing, which is the look of a folder row: a current file read as a
+  folder. The row keeps its tint, its 3px edge and its `←`. A current folder keeps its folder look;
+  any other text in the row is `--foreground` in plain weight (7.80:1 at worst on the tint), not
+  muted, because `--muted-foreground` on the tint measured 3.93:1 on mono and 3.94:1 on warm.
+
 ## 0.66.2 (2026-12-04)
 
 ### Changed

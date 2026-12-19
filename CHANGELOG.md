@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.66.4 (2026-12-19)
+
+### Changed
+
+- **Comments name no vendor.** Three comments in `src/controls.css`, `runtime/select.js` and
+  `docs/migrations/seedr.md` named an agent vendor; they now say what they mean in neutral words.
+  No rule or behaviour changed.
+
 ## 0.66.3 (2026-12-04)
 
 ### Changed

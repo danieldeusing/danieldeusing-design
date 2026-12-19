@@ -1,4 +1,4 @@
-/*! danieldeusing-design v0.66.3 | MIT | https://github.com/danieldeusing/danieldeusing-design */
+/*! danieldeusing-design v0.66.4 | MIT | https://github.com/danieldeusing/danieldeusing-design */
 /* ===== reset.css ===== */
 /*
  * danieldeusing-design — minimal reset.
@@ -4783,7 +4783,7 @@ input:is([type="checkbox"], [type="radio"]):disabled { opacity: 0.45; cursor: de
 
 /* ── .choice-card — AN OPTION WITH A SENTENCE UNDER IT ─────────────────────────────────────────────
    configr's install-scope and add-capability dialogs ask a question whose options need explaining:
-   "user: ~/.claude, every project" is a different decision from "project". A radio list puts the
+   "user: every project in the home folder" is a different decision from "project". A radio list puts the
    explanation in small print beside a dot. A card gives each option a glyph, a title and room for the
    sentence, and the whole card is the target.
 

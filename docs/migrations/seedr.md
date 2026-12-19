@@ -3,7 +3,7 @@
 Adopt the shared terminal design system in **seedr** (the React 19 + Vite 7 + Tailwind v4
 registry app). seedr already ships the *exact same* terminal theme — token values are
 byte-identical to core — but its `index.css` carries the whole token set, base layer, and
-component primitives inline, plus a Claude-Code-specific styling layer on top. This migration
+component primitives inline, plus an agent-specific styling layer on top. This migration
 swaps the **shared base** (tokens + base + core components) over to the package while keeping
 everything seedr-specific local.
 

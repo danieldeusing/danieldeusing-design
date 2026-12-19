@@ -1,4 +1,4 @@
-/*! danieldeusing-design v0.66.3 runtime | MIT | built by scripts/build.mjs from runtime/; a baked page carries it instead of importing runtime/index.js */
+/*! danieldeusing-design v0.66.4 runtime | MIT | built by scripts/build.mjs from runtime/; a baked page carries it instead of importing runtime/index.js */
 (() => {
 "use strict";
 const records = {};
@@ -3924,7 +3924,7 @@ function buildPanel(instance) {
   // an option. A `div`, so it adds no list box of its own to lay out; the rows
   // inherit the list's `list-style: none`. The group is NAMED with the label as
   // written, and the visible heading is hidden from assistive technology: named
-  // through `aria-labelledby` it came out "ANTHROPIC" — Chromium reads the heading
+  // through `aria-labelledby` it came out "UPPERCASE" — Chromium reads the heading
   // through its `text-transform` — and it would be read twice besides.
   for (const child of select.children) {
     if (child.tagName === "OPTGROUP") {
